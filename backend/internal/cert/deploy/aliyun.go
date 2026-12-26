@@ -279,11 +279,6 @@ func DeployAliyunWaf(cfg map[string]any) error {
 	if err != nil {
 		return fmt.Errorf("获取地区实例ID失败: %v", err)
 	}
-	//查询接入详情
-	domainDesc, err := wafclient.IDescribeDomainDetail(*instanceId, domain)
-	if err != nil {
-		return fmt.Errorf("获取域名配置详情失败: %v", err)
-	}
 	//上传证书
 	certName := fmt.Sprintf("%s_allinssl_%d", domain, time.Now().UnixMilli())
 	certId, err := wafclient.ICreateCerts(certName, certPem, keyPem, *instanceId)
@@ -291,7 +286,7 @@ func DeployAliyunWaf(cfg map[string]any) error {
 		return fmt.Errorf("创建证书失败: %v", err)
 	}
 	//更新接入
-	err = wafclient.IUpdateDomain(domainDesc, *instanceId, *certId)
+	err = wafclient.IModifyDomainCert(domain, *instanceId, *certId)
 	if err != nil {
 		return fmt.Errorf("更新证书失败: %v", err)
 	}

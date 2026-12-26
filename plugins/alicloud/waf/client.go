@@ -100,147 +100,28 @@ func (client *AliyunWafClient) IDescribeDomainDetail(instanceId, domain string) 
 	if _err != nil {
 		return nil, _err
 	}
-	describeDomainDetailResponseBody = response.Body
-	return describeDomainDetailResponseBody, _err
+	return response.Body, nil
 }
 
-func (client *AliyunWafClient) IUpdateDomain(domainDesc *aliyunwaf.DescribeDomainDetailResponseBody, instanceId, certId string) error {
-	modifyDomainReq := &aliyunwaf.ModifyDomainRequest{
-		InstanceId: tea.String(instanceId),
-		RegionId:   tea.String(client.region),
-		Domain:     domainDesc.Domain,
-		Listen:     &aliyunwaf.ModifyDomainRequestListen{CertId: tea.String(certId)},
+func (client *AliyunWafClient) IModifyDomainCert(domain, instanceId, certId string) error {
+	query := map[string]interface{}{
+		"CertId":     certId,
+		"Domain":     domain,
+		"InstanceId": instanceId,
+		"RegionId":   client.region,
 	}
-	assignDomain(domainDesc, modifyDomainReq)
-	_, err := client.ModifyDomain(modifyDomainReq)
-	if err != nil {
-		return err
+	req := &openapi.OpenApiRequest{Query: openapiutil.Query(query)}
+	params := &openapi.Params{
+		Action:      tea.String("ModifyDomainCert"),
+		Version:     tea.String("2021-10-01"),
+		Protocol:    tea.String("HTTPS"),
+		Pathname:    tea.String("/"),
+		Method:      tea.String("POST"),
+		AuthType:    tea.String("AK"),
+		Style:       tea.String("RPC"),
+		ReqBodyType: tea.String("formData"),
+		BodyType:    tea.String("json"),
 	}
-	return nil
-}
-
-func assignDomain(from *aliyunwaf.DescribeDomainDetailResponseBody, to *aliyunwaf.ModifyDomainRequest) *aliyunwaf.ModifyDomainRequest {
-	if from == nil {
-		return to
-	}
-	if from.Listen != nil {
-		if to.Listen == nil {
-			to.Listen = &aliyunwaf.ModifyDomainRequestListen{}
-		}
-		if from.Listen.CipherSuite != nil {
-			to.Listen.CipherSuite = tea.Int32(int32(*from.Listen.CipherSuite))
-		}
-		if from.Listen.CustomCiphers != nil {
-			to.Listen.CustomCiphers = from.Listen.CustomCiphers
-		}
-		if from.Listen.EnableTLSv3 != nil {
-			to.Listen.EnableTLSv3 = from.Listen.EnableTLSv3
-		}
-		if from.Listen.ExclusiveIp != nil {
-			to.Listen.ExclusiveIp = from.Listen.ExclusiveIp
-		}
-		if from.Listen.FocusHttps != nil {
-			to.Listen.FocusHttps = from.Listen.FocusHttps
-		}
-		if from.Listen.Http2Enabled != nil {
-			to.Listen.Http2Enabled = from.Listen.Http2Enabled
-		}
-		if from.Listen.IPv6Enabled != nil {
-			to.Listen.IPv6Enabled = from.Listen.IPv6Enabled
-		}
-		if from.Listen.ProtectionResource != nil {
-			to.Listen.ProtectionResource = from.Listen.ProtectionResource
-		}
-		if from.Listen.TLSVersion != nil {
-			to.Listen.TLSVersion = from.Listen.TLSVersion
-		}
-		if from.Listen.XffHeaderMode != nil {
-			to.Listen.XffHeaderMode = tea.Int32(int32(*from.Listen.XffHeaderMode))
-		}
-		if from.Listen.XffHeaders != nil {
-			to.Listen.XffHeaders = from.Listen.XffHeaders
-		}
-		if from.Listen.HttpPorts != nil {
-			to.Listen.HttpPorts = make([]*int32, len(from.Listen.HttpPorts))
-			for i, port := range from.Listen.HttpPorts {
-				if port != nil {
-					to.Listen.HttpPorts[i] = tea.Int32(int32(*port))
-				}
-			}
-		}
-		if from.Listen.HttpsPorts != nil {
-			to.Listen.HttpsPorts = make([]*int32, len(from.Listen.HttpsPorts))
-			for i, port := range from.Listen.HttpsPorts {
-				if port != nil {
-					to.Listen.HttpsPorts[i] = tea.Int32(int32(*port))
-				}
-			}
-		}
-	}
-	if from.Redirect != nil {
-		if to.Redirect == nil {
-			to.Redirect = &aliyunwaf.ModifyDomainRequestRedirect{}
-		}
-		if from.Redirect.ConnectTimeout != nil {
-			to.Redirect.ConnectTimeout = from.Redirect.ConnectTimeout
-		}
-		if from.Redirect.FocusHttpBackend != nil {
-			to.Redirect.FocusHttpBackend = from.Redirect.FocusHttpBackend
-		}
-		if from.Redirect.Keepalive != nil {
-			to.Redirect.Keepalive = from.Redirect.Keepalive
-		}
-		if from.Redirect.KeepaliveRequests != nil {
-			to.Redirect.KeepaliveRequests = from.Redirect.KeepaliveRequests
-		}
-		if from.Redirect.KeepaliveTimeout != nil {
-			to.Redirect.KeepaliveTimeout = from.Redirect.KeepaliveTimeout
-		}
-		if from.Redirect.Loadbalance != nil {
-			to.Redirect.Loadbalance = from.Redirect.Loadbalance
-		}
-		if from.Redirect.ReadTimeout != nil {
-			to.Redirect.ReadTimeout = from.Redirect.ReadTimeout
-		}
-		if from.Redirect.Retry != nil {
-			to.Redirect.Retry = from.Redirect.Retry
-		}
-		if from.Redirect.SniEnabled != nil {
-			to.Redirect.SniEnabled = from.Redirect.SniEnabled
-		}
-		if from.Redirect.SniHost != nil {
-			to.Redirect.SniHost = from.Redirect.SniHost
-		}
-		if from.Redirect.WriteTimeout != nil {
-			to.Redirect.WriteTimeout = from.Redirect.WriteTimeout
-		}
-		if from.Redirect.XffProto != nil {
-			to.Redirect.XffProto = from.Redirect.XffProto
-		}
-		if from.Redirect.Backends != nil {
-			to.Redirect.Backends = make([]*string, len(from.Redirect.Backends))
-			for i, backend := range from.Redirect.Backends {
-				if backend != nil {
-					to.Redirect.Backends[i] = backend.Backend
-				}
-			}
-		}
-		if from.Redirect.BackupBackends != nil {
-			to.Redirect.BackupBackends = make([]*string, len(from.Redirect.BackupBackends))
-			for i, backend := range from.Redirect.BackupBackends {
-				if backend != nil {
-					to.Redirect.BackupBackends[i] = backend.Backend
-				}
-			}
-		}
-		if from.Redirect.RequestHeaders != nil {
-			to.Redirect.RequestHeaders = make([]*aliyunwaf.ModifyDomainRequestRedirectRequestHeaders, len(from.Redirect.RequestHeaders))
-			for i, header := range from.Redirect.RequestHeaders {
-				if header != nil {
-					to.Redirect.RequestHeaders[i] = &aliyunwaf.ModifyDomainRequestRedirectRequestHeaders{Key: header.Key, Value: header.Value}
-				}
-			}
-		}
-	}
-	return to
+	_, err := client.CallApi(params, req, &util.RuntimeOptions{})
+	return err
 }

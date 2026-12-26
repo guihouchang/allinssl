@@ -38,16 +38,12 @@ func Deploy(cfg map[string]any) error {
 	if err != nil {
 		return fmt.Errorf("获取地区实例ID失败: %v", err)
 	}
-	domainDesc, err := client.IDescribeDomainDetail(*instanceId, domain)
-	if err != nil {
-		return fmt.Errorf("获取域名配置详情失败: %v", err)
-	}
 	certName := fmt.Sprintf("%s_allinssl_%d", domain, time.Now().UnixMilli())
 	certId, err := client.ICreateCerts(certName, certPEM, keyPEM, *instanceId)
 	if err != nil {
 		return fmt.Errorf("创建证书失败: %v", err)
 	}
-	if err := client.IUpdateDomain(domainDesc, *instanceId, *certId); err != nil {
+	if err := client.IModifyDomainCert(domain, *instanceId, *certId); err != nil {
 		return fmt.Errorf("更新证书失败: %v", err)
 	}
 	return nil
